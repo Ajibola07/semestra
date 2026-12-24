@@ -36,6 +36,10 @@ npm run dev
 
 Run `npm run build` to type-check and create the static site, then `npm run preview` to check production behavior. GitHub Pages serves the root of the **gh-pages** branch. Publish the contents of **dist** there after testing. The **main** branch holds source code. No environment variables or API keys are needed.
 
+## Production deployment
+
+Vercel builds every push to `main` with Node.js 24 and `npm run build`, then serves the `dist` directory at [Semestra’s production URL](https://semestra-cyan.vercel.app/).
+
 ## Contribute
 
 Open an issue with your device, browser, expected behavior and steps to reproduce. Use fictional student records and remove personal details from screenshots. For code changes, include a test for any new calculation and check narrow screens as well as desktop.
