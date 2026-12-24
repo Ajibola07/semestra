@@ -61,8 +61,8 @@ export function shift(s: string, n: number) {
   d.setDate(d.getDate() + n);
   return localKey(d);
 }
-export const days = (a: string, b: string) =>
-  Math.round((dateOf(b).getTime() - dateOf(a).getTime()) / 86400000);
+export const days = (target: string, from: string) =>
+  Math.round((dateOf(target).getTime() - dateOf(from).getTime()) / 86400000);
 export const weekday = (s: string) => (dateOf(s).getDay() + 6) % 7;
 export const week = (s: string) =>
   dayNames.map((_, i) => shift(s, i - weekday(s)));

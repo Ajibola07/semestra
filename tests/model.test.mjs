@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   blank,
+  days,
   summary,
   forecast,
   conflict,
@@ -10,6 +11,21 @@ import {
   sample,
   shift,
 } from "../src/model.ts";
+test("upcoming exams count down across years and past exams are negative", () => {
+  assert.equal(days("2027-01-01", "2026-12-24"), 8);
+  assert.equal(days("2027-01-01", "2026-12-31"), 1);
+  assert.equal(days("2027-01-01", "2027-01-01"), 0);
+  assert.equal(days("2027-01-01", "2027-01-02"), -1);
+});
+test("planner shares time between equally urgent subjects even when an easy one is listed first", () => {
+  const d = { ...blank(), exams: [
+    {id:"a", course:"Easy", date:"2027-01-02", difficulty:1},
+    {id:"b", course:"Hard", date:"2027-01-02", difficulty:3}
+  ] };
+  const tasks = plan(d, "2027-01-01", 120);
+  assert.equal(tasks.find(t=>t.course==="Easy").minutes, 30);
+  assert.equal(tasks.find(t=>t.course==="Hard").minutes, 90);
+});
 test("unit-weighted semesters and cumulative results include failed courses", () => {
   const d = {
     ...blank(),
