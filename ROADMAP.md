@@ -4,6 +4,7 @@ Semestra is a small public experiment for university students, starting with stu
 
 ## Prototype v0.1.0
 
+- **Homepage** — illustrated campus, desktop and mobile dashboard previews, temporary live demo, interactive CGPA example and student FAQs.
 - **Overview** — personalized greeting, semester, daily classes, week navigation, current CGPA, study totals, exam countdown and interactive task progress.
 - **Grades** — 4.0 and 5.0 presets, course grades, credit units, prior results, semester GPA history, CGPA, target forecast, feasibility check, highest possible result and printable summary.
 - **Timetable** — repeat weekly, colour-coded courses, day-to-day dragging, tap to edit, venues, lecturers, clash detection, responsive day lists and print or save to PDF.
@@ -21,7 +22,7 @@ Semestra is a small public experiment for university students, starting with stu
 
 ## Next iterations
 
-- **First improvements** — restore a JSON backup, offer timetable image export, improve printed layouts and make a compact welcome page with a live demo.
+- **First improvements** — restore a JSON backup, offer timetable image export and improve printed layouts.
 - **Academic rules** — custom grading presets, repeat-course rules, explicit semester ordering and course-level grade scenarios.
 - **Planning** — match suggested sessions to real free time, add optional focus timing, reminders and calendar export.
 - **Vision 2027 candidates** — optional accounts and sync, then personalized learning tools if students find them useful. Keep guest access available.

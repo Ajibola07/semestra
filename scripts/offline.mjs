@@ -21,7 +21,10 @@ self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return
  e.respondWith(caches.open(cacheName).then(async c=>{
   if(e.request.mode==='navigate'){try{const response=await fetch(e.request);if(response.ok)return response}catch{}return c.match('./index.html')}
-  return (await c.match(e.request))||fetch(e.request)
+  // The precache and a module fetch can send different Origin headers.
+  // Hashed same-origin build assets have identical bytes for either request.
+  const asset=e.request.url.startsWith(self.registration.scope+'assets/')
+  return (await c.match(e.request,{ignoreVary:asset}))||fetch(e.request)
  }))
 })`,
 );

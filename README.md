@@ -6,11 +6,11 @@
 
 ## Try it in two minutes
 
-1. Explore the fictional demo account. Check off a study task and watch the weekly study total change.
+1. Choose **Try live demo** on the homepage. Check off a study task and watch the weekly study total change. The demo is temporary and separate from your saved workspace.
 2. In **Timetable**, try to add an overlapping class. Move it to a free slot by editing the time, or drag it to another day on desktop.
 3. In **Study planner**, select **Plan my week**. Enter a daily time budget and review the sessions assigned to upcoming exams.
 4. In **Grades**, change the target and remaining units. Try a target of 5.00 to see the upper limit.
-5. Choose **Start fresh** to replace the sample data with your own. On mobile, open the navigation menu first.
+5. Choose **Exit demo**, then **Get started free** to set up your workspace. Use **Open app** to return to saved work. You can bookmark [your dashboard](https://ajibola07.github.io/semestra/#overview).
 
 ## How it works
 

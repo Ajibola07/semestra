@@ -39,6 +39,7 @@ import {
 import "@fontsource-variable/dm-sans/index.css";
 import "./style.css";
 import { Campus } from "./Campus";
+import { Landing } from "./Landing";
 import {
   blank,
   conflict,
@@ -63,7 +64,8 @@ import {
 const routes = ["Overview", "Timetable", "Study planner", "Grades", "Courses"];
 const icons = [LayoutGrid, CalendarDays, BookOpen, GraduationCap, LibraryBig];
 const urls = ["overview", "timetable", "planner", "grades", "courses"];
-const current = () => Math.max(0, urls.indexOf(location.hash.slice(1)));
+const current = () =>
+  Math.max(0, urls.indexOf(location.hash.replace(/^#(demo\/)?/, "")));
 const choices = ["Class", "Task", "Exam", "Grade", "Course"];
 const choiceIcons = [
   CalendarDays,
@@ -149,11 +151,16 @@ function Dialog({
     </dialog>
   );
 }
-function App() {
-  const [data, setData] = useState(read),
+function App({ sandbox }: { sandbox: boolean }) {
+  const link = (route: string) => (sandbox ? "#demo/" : "#") + route;
+  const [data, setData] = useState(() =>
+      sandbox ? sample(localKey(new Date())) : read(),
+    ),
     [now, setNow] = useState(new Date()),
     [page, setPage] = useState(current),
-    [modal, open] = useState<Modal | null>(null),
+    [modal, open] = useState<Modal | null>(() =>
+      location.hash === "#start" && data.demo ? { kind: "Start" } : null,
+    ),
     [menu, setMenu] = useState(false),
     [nav, setNav] = useState(false),
     [error, warn] = useState(""),
@@ -173,7 +180,13 @@ function App() {
     [filter, setFilter] = useState("Upcoming");
   const quick = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    if (location.hash === "#start") history.replaceState(null, "", "#overview");
+    window.scrollTo(0, 0);
     const onHash = () => {
+      if (location.hash === "#start") {
+        history.replaceState(null, "", "#overview");
+        if (data.demo) open({ kind: "Start" });
+      } else open(null);
       setPage(current());
       setNav(false);
       setMenu(false);
@@ -198,9 +211,10 @@ function App() {
       document.removeEventListener("keydown", escape);
       clearInterval(id);
     };
-  }, []);
+  }, [data.demo]);
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
+    if (sandbox) return;
     try {
       localStorage.setItem("theme", dark ? "dark" : "light");
     } catch {
@@ -208,6 +222,7 @@ function App() {
     }
   }, [dark]);
   useEffect(() => {
+    if (sandbox) return;
     try {
       localStorage.setItem(key, JSON.stringify(data));
     } catch {
@@ -408,7 +423,7 @@ function App() {
         </div>
       </section>
       <div className="stats">
-        <a className="card stat" href="#grades">
+        <a className="card stat" href={link("grades")}>
           <span className="metric">
             <i className="c0">
               <GraduationCap />
@@ -484,7 +499,7 @@ function App() {
             </svg>
           )}
         </a>
-        <a className="card stat" href="#planner">
+        <a className="card stat" href={link("planner")}>
           <span className="metric">
             <i className="c1">
               <Clock3 />
@@ -543,7 +558,7 @@ function App() {
                     month: "short",
                   })}
             </h2>
-            <a href="#timetable">View timetable</a>
+            <a href={link("timetable")}>View timetable</a>
           </div>
           <div className="strip">
             <button
@@ -611,7 +626,7 @@ function App() {
             .sort((a, b) => Number(a.done) - Number(b.done))
             .map((t) => taskRow(t))}
           {!todays.length && empty("No tasks for today.")}
-          <a className="all" href="#planner">
+          <a className="all" href={link("planner")}>
             View study planner
           </a>
         </section>
@@ -935,7 +950,7 @@ function App() {
   return (
     <>
       <aside className={nav ? "open" : ""}>
-        <a className="brand" href="#overview" onClick={() => setNav(false)}>
+        <a className="brand" href="#home" onClick={() => setNav(false)}>
           <img src="./mark.svg" alt="" />
           Semestra
         </a>
@@ -945,7 +960,7 @@ function App() {
             return (
               <a
                 key={name}
-                href={"#" + urls[i]}
+                href={link(urls[i])}
                 aria-current={page === i ? "page" : undefined}
                 onClick={() => setNav(false)}
               >
@@ -962,8 +977,19 @@ function App() {
                 <Info />
                 Demo workspace
               </span>
-              <p>Explore with sample data or start your own.</p>
-              <button onClick={() => show("Start")}>Start fresh</button>
+              {sandbox ? (
+                <>
+                  <p>Changes here are temporary.</p>
+                  <a className="link" href="#start">
+                    Go to my workspace
+                  </a>
+                </>
+              ) : (
+                <>
+                  <p>Explore with sample data or start your own.</p>
+                  <button onClick={() => show("Start")}>Start fresh</button>
+                </>
+              )}
             </div>
           )}
           <a
@@ -1055,6 +1081,12 @@ function App() {
           </div>
         </header>
         <div className="content" key={page}>
+          {sandbox && (
+            <div className="tourNotice">
+              <span>Live demo · Changes are temporary</span>
+              <a href="#home">Exit demo</a>
+            </div>
+          )}
           {storageProblem && (
             <p role="alert">
               Storage unavailable. Changes may disappear on reload. Export your
@@ -1063,7 +1095,7 @@ function App() {
           )}
           {[overview, timetable, planner, grades, courses][page]}
           <footer>
-            Semestra · Vision 2027{" "}
+            <a href="#home">Semestra · Vision 2027</a>
             <a
               href="https://github.com/Ajibola07/semestra"
               target="_blank"
@@ -1473,8 +1505,8 @@ function App() {
             <>
               {reset && (
                 <p>
-                  This replaces all demo records, including edits, on this
-                  device.
+                  Start with an empty timetable and grade record. This replaces
+                  any edits to the sample data in this browser.
                 </p>
               )}
               {field("Your name", "name", reset ? "" : data.name)}
@@ -1512,7 +1544,7 @@ function App() {
                     <Download />
                     Export all data
                   </button>
-                  {data.demo && (
+                  {data.demo && !sandbox && (
                     <button
                       type="button"
                       className="link"
@@ -1695,7 +1727,31 @@ function CourseSelect({
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+function entry() {
+  const fragment = location.hash.slice(1);
+  if (fragment.startsWith("demo/")) return "demo";
+  if (urls.includes(fragment) || fragment === "start") return "workspace";
+  return "home";
+}
+
+function Root() {
+  const [section, setSection] = useState(entry);
+  useEffect(() => {
+    const changed = () => setSection(entry());
+    window.addEventListener("hashchange", changed);
+    return () => window.removeEventListener("hashchange", changed);
+  }, []);
+  if (section === "home") {
+    let returning = false;
+    try {
+      returning =
+        JSON.parse(localStorage.getItem(key) || "null")?.demo === false;
+    } catch {}
+    return <Landing returning={returning} />;
+  }
+  return <App key={section} sandbox={section === "demo"} />;
+}
+createRoot(document.getElementById("root")!).render(<Root />);
 if (import.meta.env.PROD && "serviceWorker" in navigator)
   navigator.serviceWorker
     .register("./sw.js")
